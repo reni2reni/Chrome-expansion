@@ -1,0 +1,30 @@
+{
+    "manifest_version": 3,
+    "name": "Radiko Studio",
+    "version": "17.0",
+    "icons": {
+        "128": "icon.png"
+    },
+    "permissions": [
+        "tabs",
+        "storage",
+        "sidePanel"
+    ],
+    "host_permissions": [
+        "https://radiko.jp/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {},
+    "content_scripts": [
+        {
+            "matches": [
+                "https://radiko.jp/*"
+            ],
+            "js": [
+                "content.js"
+            ]
+        }
+    ]
+}
