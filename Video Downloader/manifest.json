@@ -1,0 +1,22 @@
+{
+    "manifest_version": 3,
+    "name": "Video Downloader",
+    "version": "12.1",
+    "description": "現在のページURLを取得して動画を保存する拡張機能",
+    "icons": {
+        "128": "icon.png"
+    },
+    "permissions": [
+        "storage",
+        "activeTab",
+        "clipboardRead"
+    ],
+    "host_permissions": [
+        "http://localhost:50005/*",
+        "*://*.youtube.com/*",
+        "*://youtu.be/*"
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    }
+}

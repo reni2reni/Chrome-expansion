@@ -1,0 +1,21 @@
+.yvs-save-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; margin: 0 2px;
+  background: transparent; border: none; cursor: pointer; opacity: 0.85;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.yvs-save-btn:hover { opacity: 1; transform: scale(1.15); }
+.yvs-save-btn svg { width: 22px; height: 22px; fill: #fff; }
+.yvs-save-btn.saved svg { fill: #ffcc00; }
+
+.yvs-toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: rgba(30,30,30,0.92); color: #fff; padding: 10px 18px; border-radius: 8px;
+  font-family: "Noto Sans JP", sans-serif; font-size: 0.9rem; z-index: 99999;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.yvs-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+ytd-reel-video-renderer .yvs-save-btn svg { fill: #f1f1f1; }
+ytd-reel-video-renderer .yvs-save-btn.saved svg { fill: #ffcc00; }

@@ -1,0 +1,37 @@
+{
+    "manifest_version": 3,
+    "name": "YouTube Downloader & Capture Suite",
+    "version": "11.0",
+    "description": "YouTubeダウンロード、JPGキャプチャ、画質表示、常時シークバーの統合スイート",
+    "icons": {
+        "128": "icon.png"
+    },
+    "permissions": [
+        "storage",
+        "contextMenus",
+        "activeTab",
+        "scripting",
+        "clipboardRead"
+    ],
+    "host_permissions": [
+        "*://*.youtube.com/*",
+        "http://localhost:50005/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.youtube.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ],
+    "action": {
+        "default_popup": "popup.html"
+    }
+}

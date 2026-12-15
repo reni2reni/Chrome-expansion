@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: sans-serif;
+      width: 340px;
+      margin: 0;
+      padding: 10px 10px 45px 10px;
+      box-sizing: border-box;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .header-row h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .control-group {
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 3px;
+      font-weight: bold;
+    }
+
+    select,
+    .btn {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px;
+      font-size: 12px;
+    }
+
+    #urlList {
+      height: 85px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 4px;
+      font-size: 11px;
+      margin-bottom: 6px;
+      background: #fafafa;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      border-radius: 3px;
+      height: 22px;
+    }
+
+    .queue-item:hover {
+      background-color: #e9ecef;
+    }
+
+    .item-tag {
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-right: 5px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .tag-direct {
+      background-color: #17a2b8;
+      color: #fff;
+    }
+
+    .tag-yt {
+      background-color: #dc3545;
+      color: #fff;
+    }
+
+    .item-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-right: 6px;
+      color: #333;
+    }
+
+    .item-del-btn {
+      width: 18px !important;
+      height: 18px !important;
+      flex-shrink: 0;
+      background: transparent !important;
+      border: none !important;
+      color: #dc3545 !important;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 !important;
+      margin: 0 !important;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .queue-item:hover .item-del-btn {
+      opacity: 1;
+    }
+
+    .item-del-btn:hover {
+      color: #721c24 !important;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 3px;
+      background-color: #007bff;
+      color: white;
+      padding: 7px 4px;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: #0056b3;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #545b62;
+    }
+
+    .btn-paste {
+      background-color: #17a2b8;
+    }
+
+    .btn-paste:hover {
+      background-color: #138496;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+    }
+
+    /* 右上・固定の進行状態表示 */
+    #fixedStatusBar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 28px;
+      max-width: 100%;
+      background: #f8f9fa;
+      border-bottom: 1px solid #dee2e6;
+      border-left: 1px solid #dee2e6;
+      border-bottom-left-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      box-sizing: border-box;
+      font-size: 11px;
+      color: #495057;
+      z-index: 100;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      flex-shrink: 0;
+      background-color: #6c757d;
+    }
+
+    .dot-green {
+      background-color: #28a745;
+    }
+
+    .dot-yellow {
+      background-color: #ffc107;
+    }
+
+    .dot-red {
+      background-color: #dc3545;
+    }
+
+    .notice-box {
+      font-size: 11px;
+      color: #555;
+      background: #e8f4f8;
+      border: 1px solid #bee5eb;
+      padding: 5px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="fixedStatusBar">
+    <span id="statusDot" class="status-dot"></span>
+    <span id="statusMessage">状況確認中...</span>
+  </div>
+
+  <div class="header-row" style="margin-top: 22px;">
+    <h3>ダウンロード設定</h3>
+  </div>
+
+  <div class="control-group">
+    <label>ダウンロード登録一覧:</label>
+    <div id="urlList"></div>
+    <div class="btn-row">
+      <button id="addUrlBtn" class="btn btn-secondary" style="flex: 2.2;">＋ 現在のURLを追加</button>
+      <button id="pasteUrlBtn" class="btn btn-paste" style="flex: 1.5;">URLを貼付</button>
+      <button id="clearListBtn" class="btn btn-danger" style="flex: 1;">全消去</button>
+    </div>
+  </div>
+
+  <!-- ダイレクトファイル専用の通知 -->
+  <div id="directNotice" class="notice-box" style="display: none;">
+    ※ [そのままDL] の対象（AAC/ストリーミング等）は設定に関わらず無変換で直接保存されます。
+  </div>
+
+  <!-- YouTube等の動画/音声変換設定ブロック -->
+  <div id="convertSettingsArea">
+    <div class="control-group">
+      <label>保存形式 (YouTube等):</label>
+      <select id="formatType">
+        <option value="mp4">MP4 (映像 + 音声)</option>
+        <option value="mp3">MP3 (音声のみ)</option>
+      </select>
+    </div>
+
+    <div class="control-group" id="videoQualityGroup">
+      <label>映像解像度:</label>
+      <select id="resolution">
+        <option value="auto">自動 (最適解像度)</option>
+        <option value="480">480p</option>
+        <option value="720">720p</option>
+        <option value="1080" selected>1080p</option>
+        <option value="1440">1440p (2K)</option>
+        <option value="2160">2160p (4K)</option>
+      </select>
+    </div>
+
+    <div class="control-group" id="usageModeGroup">
+      <label>ダウンロード用途:</label>
+      <select id="usageMode">
+        <option value="playback" selected>再生用 (超高速・最高画質)</option>
+        <option value="editing">編集用 (Premiere/AviUtl/YMM対応)</option>
+      </select>
+    </div>
+
+    <div class="control-group" id="audioQualityGroup" style="display: none;">
+      <label>音声ビットレート:</label>
+      <select id="bitrate">
+        <option value="48">48 kbps</option>
+        <option value="64">64 kbps</option>
+        <option value="128">128 kbps</option>
+        <option value="256">256 kbps</option>
+        <option value="320" selected>320 kbps</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="downloadBtn" class="btn">一括ダウンロード開始</button>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

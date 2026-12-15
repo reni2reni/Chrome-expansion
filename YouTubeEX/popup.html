@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: sans-serif;
+      width: 330px;
+      margin: 0;
+      padding: 10px 10px 45px 10px;
+      box-sizing: border-box;
+    }
+
+    /* タイトルとShorts切替ボタンの横並び */
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .header-row h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .btn-toggle-shorts {
+      background-color: #495057;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .btn-toggle-shorts:hover {
+      background-color: #212529;
+    }
+
+    .control-group {
+      margin-bottom: 8px;
+    }
+
+    label {
+      font-size: 12px;
+      display: block;
+      margin-bottom: 3px;
+      font-weight: bold;
+    }
+
+    select,
+    .btn {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 5px;
+      font-size: 12px;
+    }
+
+    /* URLリスト */
+    #urlList {
+      height: 75px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 4px;
+      font-size: 11px;
+      margin-bottom: 6px;
+      background: #fafafa;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      border-radius: 3px;
+      height: 20px;
+    }
+
+    .queue-item:hover {
+      background-color: #e9ecef;
+    }
+
+    .item-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-right: 6px;
+      color: #333;
+    }
+
+    .item-del-btn {
+      width: 18px !important;
+      height: 18px !important;
+      flex-shrink: 0;
+      background: transparent !important;
+      border: none !important;
+      color: #dc3545 !important;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 !important;
+      margin: 0 !important;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .queue-item:hover .item-del-btn {
+      opacity: 1;
+    }
+
+    .item-del-btn:hover {
+      color: #721c24 !important;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 3px;
+      background-color: #007bff;
+      color: white;
+      padding: 7px;
+      margin-top: 4px;
+    }
+
+    .btn:hover {
+      background-color: #0056b3;
+    }
+
+    .btn-secondary {
+      background-color: #6c757d;
+    }
+
+    .btn-secondary:hover {
+      background-color: #545b62;
+    }
+
+    .btn-danger {
+      background-color: #dc3545;
+    }
+
+    .btn-danger:hover {
+      background-color: #bd2130;
+    }
+
+    /* 固定ステータスバー */
+    #fixedStatusBar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 32px;
+      background: #f8f9fa;
+      border-top: 1px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      box-sizing: border-box;
+      font-size: 11px;
+      color: #495057;
+      z-index: 100;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+      background-color: #6c757d;
+    }
+
+    .dot-green {
+      background-color: #28a745;
+    }
+
+    .dot-yellow {
+      background-color: #ffc107;
+    }
+
+    .dot-red {
+      background-color: #dc3545;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header-row">
+    <h3>ダウンロード設定</h3>
+    <button id="toggleShortsBtn" class="btn-toggle-shorts" title="現在の動画の Shorts ⇔ 通常表示 を切り替えます">Shorts切替 ⇄</button>
+  </div>
+
+  <div class="control-group">
+    <label>ダウンロード登録一覧:</label>
+    <div id="urlList"></div>
+    <!-- ▼▼ 直接手動貼り付けできる入力欄を追加 ▼▼ -->
+    <div style="display: flex; gap: 4px; margin-top: 4px;">
+      <input type="text" id="manualUrlInput" placeholder="URLを直接入力またはペースト..."
+        style="flex: 1; padding: 5px; font-size: 11px; border: 1px solid #ccc; border-radius: 3px; box-sizing: border-box;">
+    </div>
+    <!-- ▼▼ 「URL貼り付け」ボタンを追加 ▼▼ -->
+    <div class="btn-row">
+      <button id="addUrlBtn" class="btn btn-secondary" style="flex: 1.2;">＋ 現在のURL</button>
+      <button id="pasteUrlBtn" class="btn btn-secondary" style="flex: 1.2;" title="クリップボードからURLを貼り付けて追加">📋
+        URL貼り付け</button>
+      <button id="clearListBtn" class="btn btn-danger" style="flex: 0.8;">全消去</button>
+    </div>
+  </div>
+
+  <div class="control-group">
+    <label>保存形式:</label>
+    <select id="formatType">
+      <option value="mp4">MP4 (映像 + 音声)</option>
+      <option value="mp3">MP3 (音声のみ)</option>
+    </select>
+  </div>
+
+  <div class="control-group" id="videoQualityGroup">
+    <label>映像解像度:</label>
+    <select id="resolution">
+      <option value="auto">自動 (最適解像度)</option>
+      <option value="480">480p</option>
+      <option value="720">720p</option>
+      <option value="1080" selected>1080p</option>
+      <option value="1440">1440p (2K)</option>
+      <option value="2160">2160p (4K)</option>
+    </select>
+  </div>
+
+  <div class="control-group" id="usageModeGroup">
+    <label>ダウンロード用途:</label>
+    <select id="usageMode">
+      <option value="playback" selected>再生用 (超高速・最高画質)</option>
+      <option value="editing">編集用 (Premiere/AviUtl/YMM対応)</option>
+    </select>
+  </div>
+  
+  <div class="control-group" id="audioQualityGroup" style="display: none;">
+    <label>音声ビットレート:</label>
+    <select id="bitrate">
+      <option value="48">48 kbps</option>
+      <option value="64">64 kbps</option>
+      <option value="128">128 kbps</option>
+      <option value="256">256 kbps</option>
+      <option value="320" selected>320 kbps</option>
+    </select>
+  </div>
+
+  <button id="downloadBtn" class="btn">一括ダウンロード開始</button>
+
+  <div id="fixedStatusBar">
+    <span id="statusDot" class="status-dot"></span>
+    <span id="statusMessage">状況確認中...</span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
